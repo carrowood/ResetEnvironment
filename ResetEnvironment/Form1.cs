@@ -45,7 +45,8 @@ namespace ResetEnvironment
             try
             {
 
-                if (EnvironmentCustomInfo.IsCurrentUserAnAdministrator())
+                Application.DoEvents();
+                if (!EnvironmentCustomInfo.IsCurrentUserAnAdministrator())
                 {
                     Log("WARNING: You are not logged in with an Administrator account.  Some actions may fail.\n");
                 }
