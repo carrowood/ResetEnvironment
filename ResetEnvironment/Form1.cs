@@ -1,18 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
 using System.IO;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace ResetEnvironment
 {
     public partial class Form1 : Form
     {
-
         const string action1 = "Restart IIS";
         const string action2 = "Kill IIS Express";
         const string action3 = "Kill Cassini";
@@ -44,7 +38,6 @@ namespace ResetEnvironment
             checkedListBoxActions.Enabled = false;
             try
             {
-
                 Application.DoEvents();
                 if (!EnvironmentCustomInfo.IsCurrentUserAnAdministrator())
                 {
@@ -135,42 +128,49 @@ namespace ResetEnvironment
         {
             if (Directory.Exists(dirPath))
             {
-                if (Directory.GetFiles(dirPath).Count() > 0)
+                try
                 {
-                    Log("Deleting temp files from " + dirPath);
-                }
+                    if (Directory.GetFiles(dirPath).Count() > 0)
+                    {
+                        Log("Deleting temp files from " + dirPath);
+                    }
 
-                DirectoryInfo tempDir = new DirectoryInfo(dirPath);
-                foreach (FileInfo file in tempDir.GetFiles())
-                {
-                    try
+                    DirectoryInfo tempDir = new DirectoryInfo(dirPath);
+                    foreach (FileInfo file in tempDir.GetFiles())
                     {
-                        file.Delete();
-                        //Log(file.FullName);
-                    }
-                    catch (Exception ex)
-                    {
-                        Log("Could not delete " + file.FullName + "; " + ex.Message);
-                    }
-                }
-                if (recursive)
-                {
-                    foreach (DirectoryInfo dir in tempDir.GetDirectories())
-                    {
-                        DeleteFiles(dir.FullName, recursive);
-                        if (dir.GetFiles().Count() == 0)
+                        try
                         {
-                            try
+                            file.Delete();
+                            //Log(file.FullName);
+                        }
+                        catch (Exception ex)
+                        {
+                            Log("Could not delete " + file.FullName + "; " + ex.Message);
+                        }
+                    }
+                    if (recursive)
+                    {
+                        foreach (DirectoryInfo dir in tempDir.GetDirectories())
+                        {
+                            DeleteFiles(dir.FullName, recursive);
+                            if (dir.GetFiles().Count() == 0)
                             {
-                                dir.Delete(true);
-                                //Log(dir.FullName);
-                            }
-                            catch (Exception ex)
-                            {
-                                Log("Could not delete " + dir.FullName + "; " + ex.Message);
+                                try
+                                {
+                                    dir.Delete(true);
+                                    //Log(dir.FullName);
+                                }
+                                catch (Exception ex)
+                                {
+                                    Log("Could not delete " + dir.FullName + "; " + ex.Message);
+                                }
                             }
                         }
                     }
+                }
+                catch (Exception ex)
+                {
+                    Log("Could not delete files from " + dirPath + "; " + ex.Message);
                 }
             }
         }
@@ -201,7 +201,6 @@ namespace ResetEnvironment
 
         private void Form1_Load(object sender, EventArgs e)
         {
-
             checkedListBoxActions.Items.Add(action1, true);
             checkedListBoxActions.Items.Add(action2, true);
             checkedListBoxActions.Items.Add(action3, true);
@@ -210,7 +209,7 @@ namespace ResetEnvironment
             checkedListBoxActions.Items.Add(action6, true);
         }
 
-        private void Log(string text )
+        private void Log(string text)
         {
             Log(text, false);
         }
@@ -261,6 +260,5 @@ namespace ResetEnvironment
                 Log(objException.ToString());
             }
         }
-
     }
 }
